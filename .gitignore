@@ -1,0 +1,30 @@
+# Gizli anahtarlar ve yerel veri
+.env
+*.env
+services/ai/data.db*
+services/ai/current_url.txt
+services/ai/ops/current_url.txt
+services/ai/ops/logs/
+
+# Model ağırlıkları (ilk çalıştırmada indirilir)
+*.pt
+services/ai/weights/
+
+# Test görselleri (CC BY-NC, yalnız dahili) — labels.json depoda kalır
+data/testset/images/
+
+# Üretilen dosyalar
+.venv/
+__pycache__/
+node_modules/
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.playwright-mcp/
+.DS_Store
+.idea/
+.expo/

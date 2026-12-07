@@ -1,0 +1,24 @@
+[project]
+name = "ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Caner Manavoğlu", email = "caner.manav35@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.34",
+    "ultralytics>=8.4.230",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+ai = "ai:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
