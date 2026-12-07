@@ -71,13 +71,14 @@ Güvenilirlik ve işletim
 - [x] Açılışta /health kontrolü; ana ekranda hizmet durumu (açık/kapalı/kontrol ediliyor). 502/503/530 ve bağlantı hatasında "hizmet kapalı" mesajı, adres yenileyip bir kez tekrar deneme.
 
 Güvenlik
-- [ ] Paylaşılan APK anahtarı yerine cihaz başına anahtar (ilk açılışta kayıt + iptal edilebilir anahtar) veya Play Integrity.
-- [ ] Debug derlemesindeki düz HTTP izni (`network_security.xml`) release'te olmasın.
+- [x] Cihaz başına anahtar: ilk açılışta `POST /devices`, SHA-256 özetiyle saklanıyor, `ops/admin.py revoke` ile iptal. Paylaşılan anahtar geçiş için açık (`ALLOW_SHARED_TOKEN`; tüm cihazlar güncellenince 0 yap). Play Integrity şimdilik gerekmiyor.
+- [x] Düz HTTP yalnız debug'da (`src/debug/res/xml`); release yalnız HTTPS (`src/release/res/xml`).
 - [ ] Sohbette paylaşılan Kaggle, Evren ve Cloudflare tünel anahtarlarını yenile.
 
 Release APK
-- [ ] Release imzalama anahtarı (keystore) oluştur; depo dışında yedekle. Kaybolursa güncelleme yayınlanamaz.
-- [ ] R8 küçültme ile release derlemesi (debug APK 44 MB; release'in çok daha küçük olması beklenir), sürüm numarası, ikon.
+- [x] Release imzalama anahtarı oluşturuldu: `~/DepremRisk-keys/` (depo dışında).
+- [ ] Keystore'u bu bilgisayar dışında da yedekle (şifre yöneticisi/harici disk). Kaybolursa güncelleme yayınlanamaz.
+- [x] R8 küçültmeli release derlemesi (44 MB → 3.8 MB), sürüm 0.1.0 (versionCode 1), ikon.
 - [ ] Gizlilik metni: fotoğrafın ve canlı karelerin bilgisayardaki sunucuya, kırpıntıların görsel model sağlayıcısına gittiği açıkça yazılsın.
 
 ## Bilinen eksikler (7 Aralık 2026)
@@ -86,12 +87,12 @@ Release APK
 - [ ] Test kümesindeki 200 görselin etiketleri henüz insan kontrolünden geçmedi; doğruluk ölçümü yok.
 - [ ] Kaggle ölçümü (indoor-object-detection) yalnızca dolap sınıfını kapsıyor; diğer sınıflar ölçülmedi.
 - [ ] Görsel model (qwen3-vl-30b) doğrudan analiz yöntemi ve gemma-4-31b henüz karşılaştırılmadı.
-- [ ] "Yanlış tespit" bildirimi ve sabitleme cevapları yalnızca ekranda tutuluyor; kaydedilmiyor.
-- [ ] Analiz iptali ve üst üste gelen küçük kutular için yakınlaştırma yok.
+- [x] "Yanlış tespit" bildirimi ve sabitleme cevapları sunucuda kaydediliyor (`answers`, `reports` tabloları).
+- [x] Analiz iptali (geri/yeni analizde süren istek iptal ediliyor).
+- [ ] Üst üste gelen küçük kutular için yakınlaştırma yok (liste var).
 - [ ] Canlı tarama yalnız dikey ekranda çalışıyor; gerçek telefonda gecikme ve pil ölçülmedi.
 - [ ] Etiketleme aracı ve test kümesi hâlâ eski 12 sınıfı kullanıyor.
 - [ ] Evren LLM'in gönderilen görüntüleri saklayıp saklamadığı bilinmiyor.
-- [ ] Sohbete yapıştırılan Kaggle ve Evren API anahtarları yenilenmeli.
 - [ ] Eski React Native prototipi (`apps/mobile`) silinmeyi bekliyor.
 
 ## Geniş eşya listesi (7 Aralık 2026)
@@ -111,11 +112,13 @@ Platform kararı (7 Aralık 2026): yalnızca Android; iOS hedeflenmiyor. Mobil: 
 
 - [ ] Hedef Android sürümlerini (şu an minSdk 28, targetSdk 36) ve düşük/orta/üst seviye test cihazlarını belirle.
 - [x] Proje yapısını oluştur: apps/android (Kotlin/Compose), services/ai (FastAPI), data/ (test kümesi ve etiketleme).
-- [ ] Kamera karelerine erişimi (CameraX ImageAnalysis) ve cihazda model çalıştırmayı (MediaPipe/LiteRT) küçük bir prototiple doğrula.
-- [ ] MediaPipe uyumlu hafif model adaylarını hedef eşya kapsamı, hız, boyut ve lisans açısından karşılaştır.
+- [x] Kamera karelerine erişim (CameraX ImageAnalysis) doğrulandı.
+- ~~Cihazda model çalıştırma (MediaPipe/LiteRT)~~ — gerek yok: ince istemci kararı; LiteRT denendi, APK'yı şişirdiği için kaldırıldı.
+- ~~MediaPipe uyumlu hafif model adaylarını karşılaştır~~ — gerek yok: cihazda model çalıştırılmıyor.
 - [x] Görsel dil modeli gereksinimini örnek oda görüntüleriyle dene; nesne koordinatlarının doğruluğunu ayrıca ölç.
-- [ ] Cihazda analiz ve sunucuda ayrıntılı analiz sınırını belirle.
-- [ ] Örnek analiz başına gecikme, işlem maliyeti ve depolama maliyetini ölç.
+- [x] Cihaz/sunucu sınırı: analizin tamamı sunucuda (bölüm 0).
+- [x] Sunucu gecikmesi ölçüldü (~40 ms uçtan uca, MPS). Görüntü saklanmadığı için depolama maliyeti yok.
+- [ ] Görsel model (Evren) çağrı maliyetini ölç.
 
 Kabul: En az bir gerçek telefonda fotoğraf → tespit → doğru konumda çerçeve akışı çalışıyor; model/entegrasyon kararı ölçümle kayıt altına alınmış.
 
@@ -128,7 +131,7 @@ Kabul: En az bir gerçek telefonda fotoğraf → tespit → doğru konumda çer�
 - [x] Nesne kutuları, sınıflar ve görünür sahne ilişkileri için etiketleme yönergesi hazırla.
 - [ ] Sabitleme durumunu yalnızca doğrulanmış bilgi varsa etiketle; görünmeyen bağlantıları tahminle etiketleme.
 - [ ] Eğitim/doğrulama/test verilerini oda veya ev bazında ayır; aynı videonun benzer karelerini farklı kümelere dağıtma.
-- [ ] Gerekirse hazır modeli hedef sınıflar için ek eğit ve mobil uyumlu dışa aktarma sonucunu test et.
+- [ ] Gerekirse hazır modeli hedef sınıflar için ek eğit (mobil dışa aktarma gerekmiyor: model sunucuda).
 - [ ] Veri seti, model ve etiketleme sürümlerini kaydet.
 
 Kabul: Bağımsız test kümesi ve sınıf bazında kaçırma/yanlış tespit raporu hazır.
@@ -139,10 +142,10 @@ Kabul: Bağımsız test kümesi ve sınıf bazında kaçırma/yanlış tespit ra
 - [x] Nesne tespiti, sahne ilişkisi ve risk değerlendirmesini ayrı bileşenler olarak tasarla.
 - [x] Dolap üzerindeki eşya, destek yüzeyi üzerindeki TV ve yatak yakınındaki asılı eşya gibi ilişkileri tanımla.
 - [ ] Tek görüntüde ölçek ve perspektif belirsizliğini hesaba kat; piksel yüksekliğini gerçek yükseklik sayma.
-- [ ] Sonuç durumlarını tanımla: kontrol gerekli, ek bilgi gerekli, değerlendirilemedi.
+- [x] Sonuç durumları: analiz `completed` / `not_assessable`; bulgu `needs_info` / `not_assessable`.
 - [x] Her bulguya görünür kanıt, gerekçe, eksik bilgi ve önerilen kontrol alanları ekle.
 - [x] Kullanıcıya eşya bazında “Duvara sabit mi?” gibi kısa doğrulama soruları hazırla.
-- [ ] Kullanıcının “sabit” cevabını kayıt altına al; bağlantının yeterliliğinin doğrulandığını varsayma.
+- [x] Kullanıcının “sabit” cevabı kaydediliyor ve "Sabit (beyan)" olarak gösteriliyor; bağlantı yeterliliği doğrulanmış sayılmıyor.
 - [x] Yetersiz görüntüde yeniden çekim iste; düşük güvende kesin hüküm üretme.
 - [x] Görsel dil modeli kullanılıyorsa çıktısını şemayla doğrula ve çelişkili/uydurulmuş bulguları ele al.
 
@@ -150,17 +153,18 @@ Kabul: Her uyarı açıklanabilir; görünmeyen bilgi bilinmiyor olarak kalır; 
 
 ## 4. API, veri modeli ve dosya işlemleri — P0
 
-- [ ] Ortak veri sözleşmesini oluştur: analysisId, mediaType, status, modelVersion, ruleVersion, detections, findings.
+- [x] Ortak veri sözleşmesi: analysisId, mediaType, status, modelVersion, ruleVersion, detections, findings.
 - [x] Tespit alanlarını tanımla: objectId, className, detectionConfidence, bbox ve görüntü boyutları.
 - [x] Bbox koordinat uzayını standartlaştır; normalize x/y/width/height için görüntü döndürme ve kırpma kurallarını belirt.
-- [ ] Bulgu alanlarını tanımla: objectIds, assessmentStatus, reason, unknowns, recommendation, userAnswers.
-- [ ] PostgreSQL tablolarını oluştur: analyses, media_assets, detections, findings, object_answers; hesap/oda tablolarını ihtiyaç halinde ekle.
-- [ ] Analiz oluşturma, durum sorgulama, cevap kaydetme ve silme uçlarını uygula.
-- [ ] İş durumlarını tanımla: queued, processing, completed, failed, cancelled.
-- [ ] MIME/içerik doğrulama, boyut/çözünürlük/süre limitleri ve yükleme erişim kontrollerini uygula.
+- [x] Bulgu alanları: objectIds, assessmentStatus, reasons, unknowns, recommendation, question; cevaplar ayrı uçla.
+- [x] Kalıcı kayıt SQLite ile (`store.py`): devices, analyses, answers, reports. Görüntü saklanmadığı için media_assets yok; PostgreSQL çok kullanıcılı sunucuya geçilirse gerekir.
+- [x] Analiz oluşturma, cevap kaydetme, bildirim ve silme uçları. Fotoğraf analizi eşzamanlı olduğu için durum sorgulama ucu gerekmiyor (video aşamasında eklenecek).
+- [ ] İş durumları (queued, processing, completed, failed, cancelled): yalnız video aşamasında (bölüm 8) gerekli.
+- [x] İçerik doğrulama (geçersiz görüntü 415), 15 MB sınırı (413), düşük çözünürlük reddi, cihaz anahtarıyla erişim. Süre limiti video aşamasında.
 - [ ] Zaman aşımı, tekrar deneme ve aynı isteğin tekrar gönderilmesi için tutarlı davranış tasarla.
-- [ ] Dosyalara kısa süreli erişim bağlantıları ve kullanıcı/oturum bazlı yetkilendirme ekle.
-- [ ] Ham görüntüleri loglara yazmadan hata ve performans takibi kur.
+- [x] Cihaz bazlı yetkilendirme.
+- ~~Dosyalara kısa süreli erişim bağlantıları~~ — gerek yok: dosya saklanmıyor.
+- [x] Görüntüsüz istek kaydı (durum, kutu sayısı, boyut, süre).
 
 Kabul: Analiz durumu izlenebilir, hatalar anlaşılır, başka oturumun verisine erişilemez.
 
@@ -169,24 +173,25 @@ Kabul: Analiz durumu izlenebilir, hatalar anlaşılır, başka oturumun verisine
 - [x] Galeriden fotoğraf seçme ve kamerayla fotoğraf çekme ekranlarını oluştur.
 - [x] Çekim yönlendirmesi ekle: iyi aydınlatma, net görüntü, eşyaların tamamını kapsayan açı.
 - [x] EXIF yönü, görüntü ölçekleme ve önizleme koordinatlarını doğru işle.
-- [ ] Analiz süreci, hata, iptal ve yeniden deneme ekranlarını ekle.
+- [x] Analiz süreci, hata, iptal ve yeniden deneme ("Tekrar dene").
 - [x] Kontrol gerektiren nesnelere kırmızı çerçeve çiz; renk yanında metin/ikon kullan.
 - [x] Çerçeveye dokununca gerekçe, bilinmeyenler ve kontrol önerisini aç.
-- [ ] Üst üste gelen küçük kutular için bulgu listesi ve yakınlaştırma sun.
+- [x] Bulgu listesi (öncelik sırasıyla).
+- [ ] Üst üste gelen küçük kutular için yakınlaştırma.
 - [x] Sabitleme sorularına verilen cevaplarla değerlendirmeyi güncelle.
-- [ ] Kullanıcının yanlış sınıf/yanlış uyarı bildirmesini sağla.
+- [x] Yanlış tespit bildirimi (sunucuda kaydediliyor; `ops/admin.py stats`).
 - [x] Bulgu yok, nesne tespit edilemedi ve görüntü değerlendirilemedi durumlarını ayır.
 
 Kabul: Kullanıcı fotoğraf yükleyebilir, nesneye hizalı çerçeveleri görebilir ve her bulgunun nedenini anlayabilir.
 
 ## 6. Gizlilik ve veri yaşam döngüsü — P0
 
-- [ ] Kamera ve galeri izinlerini ihtiyaç anında iste.
+- [x] Kamera izni ihtiyaç anında isteniyor; galeri izinsiz Photo Picker ile.
 - [ ] Sunucuya hangi görüntünün neden gönderileceğini açıkla.
-- [ ] Ham görüntülerin varsayılan saklama süresini belirle; gereksiz saklamayı kapat.
-- [ ] Analizi ve ilişkili medya dosyalarını silme akışını uygula.
+- [x] Görüntüler saklanmıyor; analiz kayıtları 30 gün (`RETENTION_DAYS`), saatlik temizlik.
+- [x] "Verilerimi sil" akışı (`DELETE /devices/me`).
 - [ ] Yüzler, adresler ve kişisel belgeler için maskeleme ihtiyacını değerlendir.
-- [ ] Kullanıcı görüntülerini model eğitiminde kullanmayı ayrı, isteğe bağlı izne bağla.
+- ~~Kullanıcı görüntülerini model eğitiminde kullanma izni~~ — gerek yok: görüntü saklanmıyor; ileride toplanırsa geri gelir.
 - [ ] Harici AI sağlayıcısı kullanılacaksa saklama ve veri kullanım koşullarını incele.
 
 Kabul: Kullanıcı yükleme ve saklama davranışını bilir; silme işlemi ilgili dosyaları da kapsar.
@@ -220,14 +225,14 @@ Kabul: Video bulguları doğru zamana bağlanır; kutular nesneleri takip eder; 
 ## 9. Canlı kamera — P2
 
 - [x] İlk sürüm: CameraX kareleri (640 px) sunucuya gidiyor, VLM kapalı; emülatörde ~3.7 analiz/sn, ~280 ms (Quick Tunnel üzerinden).
-- [ ] Hedef cihazlarda hafif modeli çalıştır; CPU, GPU ve NPU delegate seçeneklerini ölç.
+- ~~Hedef cihazlarda hafif model ve delegate ölçümü~~ — gerek yok: ince istemci; çıkarım sunucuda.
 - [x] Kamera önizlemesini analiz döngüsünden ayır; kuyruk birikmesini ve eski kare işlemeyi engelle.
-- [ ] Nesne takibi ve koordinat yumuşatma ekle.
+- [x] Nesne takibi ve koordinat yumuşatma (`Tracker.kt`, testli).
 - [ ] Kamera döndürme, önizleme kırpma ve ekran boyutunda koordinat dönüşümlerini test et.
-- [ ] Kullanıcı hızlı hareket ettiğinde kutuları kaldır veya yeniden tespit et.
+- [x] 1.5 sn'den eski kutular kaldırılıyor; her karede yeniden tespit.
 - [ ] Ayrıntılı sahne analizini sabit aralıklarla veya “Analiz et” eylemiyle tetikle.
 - [x] Nesne kadrajdan çıkınca eski uyarıyı temizle.
-- [ ] Çevrimdışı çalışabilen özellikleri ve internet gerektiren analizi ayrı belirt.
+- ~~Çevrimdışı özellikleri ayrı belirt~~ — gerek yok: tüm analiz internet gerektiriyor; ana ekranda hizmet durumu gösteriliyor.
 - [ ] Pil tüketimi, ısınma, gecikme ve uzun kullanım kararlılığını ölç.
 - [ ] Başlangıç performans hedefini en az 5 analiz/sn ve 500 ms altında p95 çerçeve güncelleme gecikmesi olarak dene; cihaz ölçümlerine göre kesinleştir.
 
@@ -244,12 +249,12 @@ Kabul: Desteklenen cihazlarda çerçeveler doğru nesneye hizalanır, gecikme s�
 
 ## MVP tamamlanma kontrolü
 
-- [ ] Fotoğraf yükleme ve çekme çalışıyor.
+- [x] Fotoğraf yükleme ve çekme çalışıyor.
 - [ ] Seçilen eşya sınıfları için bağımsız test sonuçları mevcut.
 - [ ] Kırmızı çerçeveler doğru koordinatlarda çiziliyor.
-- [ ] Her uyarıda gerekçe, eksik bilgi ve kontrol önerisi bulunuyor.
-- [ ] Görüntüden anlaşılamayan sabitleme durumu kullanıcıya soruluyor.
-- [ ] Hata, belirsizlik ve bulgu bulunamaması ayrı işleniyor.
+- [x] Her uyarıda gerekçe, eksik bilgi ve kontrol önerisi bulunuyor.
+- [x] Görüntüden anlaşılamayan sabitleme durumu kullanıcıya soruluyor.
+- [x] Hata, belirsizlik ve bulgu bulunamaması ayrı işleniyor.
 - [ ] Veri silme ve erişim kontrolleri doğrulanmış.
 - [ ] Uzman incelemesi ve önceden belirlenen yayın kriterleri tamamlanmış.
 
